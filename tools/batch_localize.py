@@ -3,8 +3,8 @@
 Arabians Lost (PSP) — Automated Full-Game Batch Localization Engine.
 Supports OpenRouter (Claude Haiku 5.5, DeepSeek V3, Qwen 2.5) and Google Gemini backends.
 Enforces:
-1. Engine formatting: Monospace <=18 chars/line, <=4 lines per dialogue box.
-2. Zero cut words: word-wrap at whole word boundaries using [br].
+1. Engine formatting: 18 cells x 4 lines per box, longer text continued in a new box.
+2. Nothing cut: tools/layout.py wraps and pages whole words, or rejects the line.
 3. Preserved engine control tags: [firstname], [ruby], [debt], [hp], [sp], etc.
 4. Clean CP932 encoding: pure ASCII, quotes normalized.
 5. High throughput: automated batching with fallback handling.
@@ -26,6 +26,8 @@ try:
 except Exception:
     pass
 
+from tools.apply_edits import format_edit
+from tools.layout import LayoutError
 from tools.validate import validate_translation_entry
 
 SOURCE_PATH = 'translations/source/scenario_all.jsonl'
@@ -51,103 +53,9 @@ GEMINI_MODELS = [
     'gemini-flash-latest'
 ]
 
-def clean_ascii(text: str) -> str:
-    """Replaces smart quotes, dashes, and accented unicode with CP932-safe ASCII."""
-    replacements = {
-        '“': '"', '”': '"', '„': '"',
-        '‘': "'", '’': "'", '`': "'",
-        '—': '--', '–': '-', '―': '--',
-        '…': '...', '･': '.', '・': '.',
-        'é': 'e', 'è': 'e', 'ê': 'e',
-        'á': 'a', 'à': 'a', 'â': 'a',
-        'í': 'i', 'ì': 'i', 'î': 'i',
-        'ó': 'o', 'ò': 'o', 'ô': 'o',
-        'ú': 'u', 'ù': 'u', 'û': 'u',
-        'ñ': 'n', 'ç': 'c',
-        '　': ' ', '「': '"', '」': '"',
-        '『': '"', '』': '"', '（': '(', '）': ')',
-        '\r': '', '\t': ' '
-    }
-    for k, v in replacements.items():
-        text = text.replace(k, v)
-    safe_chars = []
-    for ch in text:
-        try:
-            ch.encode('cp932')
-            safe_chars.append(ch)
-        except UnicodeEncodeError:
-            pass
-    return ''.join(safe_chars)
-
-def vis_len(text: str) -> int:
-    """Calculates visible character width in PSP dialogue box."""
-    t = re.sub(r'\[firstname\]', 'Aileen', text)
-    t = re.sub(r'\[[a-zA-Z0-9_]+\]', '9999', t)
-    return len(t)
-
-def reflow_text(text: str, max_line_len: int = 18, orig_jp: str = "") -> str:
-    """
-    Safely wraps English dialogue text using [br] tags at whole word boundaries.
-    Ensures no word is sliced across line breaks, visible line length <= 18 chars,
-    and text never exceeds the 4-line dialogue box limit.
-    """
-    text = clean_ascii(text)
-    text = re.sub(r'""+', '"', text)
-    clean = re.sub(r'\[br\]', ' ', text)
-    clean = re.sub(r'\s+', ' ', clean).strip()
-    
-    words = clean.split(' ')
-    expanded_words = []
-    for w in words:
-        w_vis = vis_len(w)
-        if w_vis > 18:
-            parts = [w[i:i+17] + '-' for i in range(0, len(w)-17, 17)]
-            parts.append(w[(len(parts))*17:])
-            expanded_words.extend(parts)
-        else:
-            expanded_words.append(w)
-
-    lines = []
-    cur = []
-    cur_vis = 0
-    for w in expanded_words:
-        w_vis = vis_len(w)
-        test_vis = cur_vis + (1 if cur else 0) + w_vis
-        if cur and test_vis > max_line_len:
-            lines.append(' '.join(cur))
-            cur = [w]
-            cur_vis = w_vis
-        else:
-            cur.append(w)
-            cur_vis = test_vis
-    if cur:
-        lines.append(' '.join(cur))
-        
-    # Strictly enforce 4 lines max for PSP dialogue box
-    if len(lines) > 4:
-        lines = lines[:4]
-
-    # Quote balancing
-    res = '[br]'.join(lines)
-    res = re.sub(r'""+', '"', res)
-    if res.count('"') % 2 != 0:
-        if res.endswith('"'):
-            res = res[:-1]
-        elif vis_len(lines[-1]) < 18:
-            lines[-1] += '"'
-            res = '[br]'.join(lines)
-        else:
-            lines[-1] = lines[-1][:-1] + '"'
-            res = '[br]'.join(lines)
-
-    # Check preserved tokens
-    jp_tokens = re.findall(r'\[[a-zA-Z0-9_]+\]', orig_jp)
-    for tok in jp_tokens:
-        if tok != '[br]' and tok not in res:
-            res = tok + ' ' + res
-            return reflow_text(res, max_line_len, orig_jp)
-        
-    return res
+def reflow_text(text: str, orig_jp: str = "") -> str:
+    """Lay a model's reply out exactly as a hand edit would be."""
+    return format_edit({'type': 'message', 'japanese': orig_jp}, text.strip().strip('"'))
 
 
 def load_json(path: str) -> dict:
@@ -223,6 +131,9 @@ class BatchLocalizationEngine:
                 self.model_index = 0
             self.model_name = self.models[self.model_index]
 
+        with open(SOURCE_PATH, 'r', encoding='utf-8') as f:
+            self.total_records = sum(1 for line in f if line.strip())
+
         # Load already translated IDs
         self.translated_ids: Dict[str, dict] = {}
         if not fresh and os.path.exists(MASTER_PATH):
@@ -252,11 +163,11 @@ class BatchLocalizationEngine:
             'op': "Common Opening Scene: Princess Aileen refuses an arranged marriage, proposing a bet to earn 10 Million Gold.",
             'rob': "Roberto Cromwell Route: Casino owner, daring gambler, fast-rising charismatic tycoon.",
             'cur': "Curtis Nile Route: Master assassin, head of the Assassins' Guild. Soft-spoken, chillingly polite, lethal.",
-            'stu': "Stuart Sink Route: Heir of Sink syndicate. Arrogant, haughty, obsessed with hygiene/cleanliness.",
-            'tyr': "Tyrone Bale Route: Heir of Bale syndicate. Brash, fiery, powerfully built, passionately loyal.",
-            'sha': "Shark Brandon Route: Merchants' Guild president. Cold, laconic, calculating businessman, smuggler.",
-            'lil': "Lyle Sluman Route: Royal tutor and former master assassin. Strict, dryly sarcastic, weary father-figure.",
-            'mm': "Meisen Hildegarde & Michael Faust Route: Wandering eccentric magician and his gloomy, suicidal demon servant.",
+            'stu': "Stuart Sink Route: Heir of the North District. Haughty, fastidious, estranged childhood friend.",
+            'tyr': "Tyrone Bale Route: Heir of the South District. Rough-spoken, hot-headed, warm, fiercely loyal childhood friend.",
+            'sha': "Shark Brandon Route: Self-made merchant and doctor who runs the capital's best hospital. Blunt, businesslike, secretly kind.",
+            'lil': "Lyle Sluman Route: Royal tutor, once a bounty hunter. Impeccably formal, dry, quietly ruthless.",
+            'mm': "Meisen Hildegarde & Michael Faust Route: Flippant wizard of royal blood and the clinging, human-hating demon under contract to him.",
             'que': "Quest / Guild Jobs: Aileen undertaking missions and jobs in Gilkhatar to earn Gold.",
             'day': "Daily Calendar Progression: Daily castle and downtown encounters in Gilkhatar.",
             'kin': "Financial / Casino Mechanics: Gambling, money collection, and debt payments.",
@@ -277,13 +188,17 @@ Setting: Gilkhatar, a crime-ridden desert empire ruled by thieves, merchants, an
 Protagonist: Princess Aileen Olazabal (proud, sharp, witty, pragmatic).
 Context: {route_ctx}
 
-CRITICAL ENGINE FORMATTING CONSTRAINTS:
-1. DIALOGUE BOX CAPACITY: The PSP dialogue box displays AT MOST 4 LINES of text, with AT MOST 18 CHARACTERS per line.
-2. STRICT LENGTH LIMIT: Each English translation MUST NOT exceed 55 characters in total (around 7 to 12 words maximum). It MUST comfortably fit on 1 to 4 short lines.
-3. ADAPTATION: Write concise, punchy, elegant prose. Eliminate wordiness so sentences fit the 4-line box.
-4. DIALOGUE & MONOLOGUE: Dialogue in Japanese quotes 「...」 MUST use English double quotes "...". Narration/monologue has NO quotes.
-5. CONTROL TAGS: Preserve [firstname] exactly where present. Write clean single-line sentences without raw [br] tags; our engine automatically wraps words.
-6. Return a JSON array of objects with "id" and "english".
+VOICES (stay in character):
+{json.dumps({n: c.get("voice_notes") for n, c in self.characters.items()}, ensure_ascii=False)}
+Fixed names and terms:
+{json.dumps(self.glossary, ensure_ascii=False)}
+
+RULES:
+1. Translate everything the Japanese says. Never drop a clause to save space: long lines are continued in another box automatically.
+2. Write natural English prose in the speaker's own voice. A typical line is as long as the Japanese needs, usually under 160 characters.
+3. Leave out quotation marks around spoken lines; they are added automatically.
+4. Preserve [firstname] and any other [tag] exactly. Do not add [br].
+5. Return a JSON array of objects with "id" and "english".
 
 Input JSON:
 {json.dumps([{"id": r["id"], "speaker": r.get("speaker", "Narration"), "japanese": r["japanese"]} for r in chunk], ensure_ascii=False)}
@@ -357,8 +272,7 @@ Output strictly valid JSON array without markdown fences:"""
         for r in chunk:
             jp_clean = r['japanese'].strip()
             if jp_clean in self.tm:
-                en = self.tm[jp_clean]
-                wrapped = reflow_text(en, 18, r['japanese'])
+                wrapped = self.tm[jp_clean]
                 errs = validate_translation_entry(r['id'], r['japanese'], wrapped)
                 if not errs:
                     r_copy = dict(r)
@@ -380,27 +294,19 @@ Output strictly valid JSON array without markdown fences:"""
             for r in to_translate:
                 eid = r['id']
                 raw_en = raw_by_id.get(eid, '')
+                # A missing or malformed reply stays untranslated, so the next
+                # run retries it instead of shipping a mangled line.
                 if not raw_en:
-                    raw_en = r['japanese']
-                    
-                wrapped = reflow_text(raw_en, 18, r['japanese'])
+                    continue
+                try:
+                    wrapped = reflow_text(raw_en, r['japanese'])
+                except LayoutError as e:
+                    print(f"Rejected {eid}: {e}")
+                    continue
                 errs = validate_translation_entry(eid, r['japanese'], wrapped)
-                
-                # Auto-repair if any validation issue remains
                 if errs:
-                    lines = wrapped.split('[br]')[:4]
-                    clean_lines = []
-                    for l in lines:
-                        if len(l) > 18:
-                            l = l[:18]
-                        clean_lines.append(l)
-                    wrapped = '[br]'.join(clean_lines)
-                    if wrapped.count('"') % 2 != 0:
-                        wrapped += '"'
-                    jp_tokens = re.findall(r'\[[a-zA-Z0-9_]+\]', r['japanese'])
-                    for tok in jp_tokens:
-                        if tok != '[br]' and tok not in wrapped:
-                            wrapped = tok + ' ' + wrapped
+                    print(f"Rejected {eid}: {'; '.join(errs)}")
+                    continue
 
                 r_copy = dict(r)
                 r_copy['english'] = wrapped
@@ -466,10 +372,10 @@ Output strictly valid JSON array without markdown fences:"""
                         speed = completed_count / elapsed if elapsed > 0 else 0
                         pct = (completed_count / total_to_process) * 100
                         total_done = len(self.translated_ids)
-                        total_pct = (total_done / 35713) * 100
+                        total_pct = (total_done / self.total_records) * 100
                         print(f"Chunk {idx}/{len(chunks)} | "
                               f"Route: [{completed_count}/{total_to_process}] ({pct:5.1f}%) | "
-                              f"Total Game: {total_done}/35713 ({total_pct:5.1f}%) | "
+                              f"Total Game: {total_done}/{self.total_records} ({total_pct:5.1f}%) | "
                               f"Speed: {speed:4.1f} rec/s | Elapsed: {elapsed:5.1f}s")
         else:
             for idx, chunk in enumerate(chunks, 1):
@@ -481,20 +387,21 @@ Output strictly valid JSON array without markdown fences:"""
                 speed = completed_count / elapsed if elapsed > 0 else 0
                 pct = (completed_count / total_to_process) * 100
                 total_done = len(self.translated_ids)
-                total_pct = (total_done / 35713) * 100
+                total_pct = (total_done / self.total_records) * 100
                 print(f"Chunk {idx}/{len(chunks)} | "
                       f"Route: [{completed_count}/{total_to_process}] ({pct:5.1f}%) | "
-                      f"Total Game: {total_done}/35713 ({total_pct:5.1f}%) | "
+                      f"Total Game: {total_done}/{self.total_records} ({total_pct:5.1f}%) | "
                       f"Speed: {speed:4.1f} rec/s | Elapsed: {elapsed:5.1f}s")
 
         save_json(TM_PATH, self.tm)
-        print(f"Route '{filter_prefix or filter_file or 'ALL'}' completed! Total translated in database: {len(self.translated_ids)}/35713.")
+        print(f"Route '{filter_prefix or filter_file or 'ALL'}' completed! Total translated in database: {len(self.translated_ids)}/{self.total_records}.")
 
 def main():
     parser = argparse.ArgumentParser(description="Arabians Lost Batch Localization Engine")
     parser.add_argument('--provider', type=str, default='openrouter', choices=['openrouter', 'gemini'], help="Translation provider (default: openrouter)")
     parser.add_argument('--model', type=str, default='anthropic/claude-haiku-5.5', help="Model name (default: anthropic/claude-haiku-5.5)")
     parser.add_argument('--fresh', action='store_true', help="Start fresh re-translation of the entire game from scratch")
+    parser.add_argument('--discard-reviewed', action='store_true', help="Allow --fresh to erase hand-reviewed lines")
     parser.add_argument('--route', type=str, help="Route prefix filter (e.g. op1, rob, cur, stu, tyr, sha, lil, mm, que, day)")
     parser.add_argument('--file', type=str, help="Specific scenario file filter (e.g. op4_com.ks)")
     parser.add_argument('--all', action='store_true', help="Translate all remaining untranslated lines across the entire game")
@@ -504,6 +411,11 @@ def main():
     args = parser.parse_args()
 
     if args.fresh:
+        with open(MASTER_PATH, 'r', encoding='utf-8') as f:
+            reviewed = sum('"translation_status": "reviewed"' in line for line in f)
+        if reviewed and not args.discard_reviewed:
+            parser.error(f"--fresh would erase {reviewed} hand-reviewed lines; "
+                         "add --discard-reviewed if you really mean it")
         print("Fresh run requested. Initializing empty translation database...")
         with open(MASTER_PATH, 'w', encoding='utf-8') as f:
             pass  # empty out master file

@@ -18,8 +18,14 @@ try:
 except Exception:
     pass
 from tools.repack import repack_file
+from tools.validate import validate_file
 from tools.patch_cpk import patch_cpk
 from tools.iso import patch_iso
+
+# The biggest script on the original disc. Nothing is known to break above this
+# size, but nothing larger has ever been loaded by the game either.
+LARGEST_ORIGINAL_SCRIPT = 75_287
+
 
 def compute_sha256(filepath: str) -> str:
     h = hashlib.sha256()
@@ -37,6 +43,13 @@ def build_english_iso(translations_jsonl: str, output_iso: str = 'build/Arabians
     print("ARABIANS LOST — ENGLISH ISO BUILD PIPELINE")
     print("=" * 60)
     
+    # 0. Never build from a database the linter rejects
+    total, valid, issues = validate_file(translations_jsonl)
+    if issues:
+        for issue in issues[:20]:
+            print('  ', issue)
+        raise SystemExit(f"Build stopped: {total - valid} of {total} records fail tools/validate.py.")
+
     # 1. Load translations
     print(f"Loading translations from {translations_jsonl}...")
     trans_by_file: Dict[str, Dict[str, str]] = {}
@@ -69,6 +82,11 @@ def build_english_iso(translations_jsonl: str, output_iso: str = 'build/Arabians
         with open(out_path, 'w', encoding='cp932', newline='') as f:
             f.write(repacked_content)
             
+        size = os.path.getsize(out_path)
+        if size > max(LARGEST_ORIGINAL_SCRIPT, os.path.getsize(orig_path)):
+            print(f"Note: {src_file} is {size:,} bytes, larger than any original script; "
+                  "play through it once before releasing.")
+
         cpk_patches[f"scenario/{src_file}"] = out_path
         
     print(f"Repacked {len(cpk_patches)} scenario files into build/repacked_ks/")

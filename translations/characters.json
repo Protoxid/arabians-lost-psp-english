@@ -4,62 +4,117 @@
     "japanese_name": "アイリーン＝オラサバル",
     "role": "Protagonist, Princess of Gilkhatar",
     "register": "Proud, sharp, self-reliant, aristocratic yet hardened by criminal upbringing",
-    "voice_notes": "Speaks with dignity and bite. Never meek or helpless. Inner monologues are analytical, pragmatic, and wryly humorous. Uses formal address with parents and superiors, but blunt with suitors and peers."
+    "voice_notes": "Speaks with bite and dry humor; never meek. Her narration is first person, analytical and self-mocking. She longs to be \"normal\" (always in quotes). Blunt with the candidates, polite but exasperated with her parents."
   },
   "Curtis": {
     "full_name": "Curtis Nile",
     "japanese_name": "カーティス＝ナイル",
-    "role": "Master Assassin, Guild Leader",
+    "role": "Master of the Assassins' Guild",
     "register": "Gentle, polite, deceptively soft-spoken, chillingly sociopathic",
-    "voice_notes": "Always smiles and speaks pleasantly even when discussing torture or murder. Uses polite forms of address ('Milady', 'Princess') with a musical, relaxed cadence. Beneath the placid exterior lies zero hesitation to kill."
+    "voice_notes": "Always gentle and polite, even about torture and murder; childlike delight in poisons. Calls her \"Princess\" or \"Princess [firstname]\", never \"Milady\". Few contractions when he turns cold. Curses only when the mask slips."
   },
   "Roberto": {
     "full_name": "Roberto Cromwell",
     "japanese_name": "ロベルト＝クロムウェル",
     "role": "Casino Owner, Fast-Rising Tycoon",
     "register": "Charismatic, cocky, quick-witted, daring",
-    "voice_notes": "Energetic and theatrical. Speaks with the flair of an ambitious gambler who lives for thrills. Flirtatious and irreverent toward royal authority, treating negotiations as a game."
+    "voice_notes": "Breezy, flirtatious, forever talking like a gambler. Heavy contractions, gonna / wanna / 'em. Boyish awe of the princess; suddenly sharp when cards are in his hands. Calls her \"Princess\"."
   },
   "Shark": {
     "full_name": "Shark Brandon",
     "japanese_name": "シャーク＝ブランドン",
-    "role": "President of the Merchants' Guild, Smuggler",
-    "register": "Methodical, calculating, strict, laconic",
-    "voice_notes": "Values time and profit above all. Speaks concisely and analytically, rarely displaying overt emotion. Beneath his cold business demeanor is a man burdened by past betrayals."
+    "role": "Self-made merchant and doctor; runs the capital's best hospital",
+    "register": "Blunt, businesslike, worldly",
+    "voice_notes": "Talks prices, risk and profit in plain, blunt sentences with ordinary contractions. Gruff kindness he tries to pass off as business. Dotes on his adopted brother Maze. Calls her \"Princess\"."
   },
   "Stuart": {
     "full_name": "Stuart Sink",
     "japanese_name": "スチュアート＝シンク",
-    "role": "Syndicate Heir (Sink Family)",
-    "register": "Aloof, aristocratic, condescending, mysophobic",
-    "voice_notes": "Obsessed with cleanliness and order; despises dirt and physical contact. Highly educated, speaks with cutting precision and haughty elegance. Constantly bickers with his cousin Tyrone."
+    "role": "Heir of the North District (Sink family)",
+    "register": "Haughty, aristocratic, fastidious",
+    "voice_notes": "Cutting, precise, condescending; few contractions. Aileen's and Tyrone's childhood friend, estranged by his own choice. Hides concern behind insults. Hates his father Joshua. Calls her [firstname]."
   },
   "Tyrone": {
     "full_name": "Tyrone Bale",
     "japanese_name": "タイロン＝ベイル",
-    "role": "Syndicate Heir (Bale Family)",
-    "register": "Brash, fiery, passionate, physically intimidating",
-    "voice_notes": "Speaks directly and loudly with visceral honesty. Hates scheming and deception. Strong protective instincts toward Aileen, quick to anger, deeply loyal."
+    "role": "Heir of the South District (Bale family)",
+    "register": "Rough, warm, hot-headed",
+    "voice_notes": "Drops his g's, says ain't, my old man, my mom. Simple words, direct feelings, quick to throw a punch and quick to forgive. Aileen's and Stuart's childhood friend. Calls her \"Miss\"."
   },
   "Lyle": {
     "full_name": "Lyle Sluman",
     "japanese_name": "ライル＝スルーマン",
-    "role": "Royal Tutor, Master Assassin",
-    "register": "Exasperated, strict, dryly sarcastic, paternal mentor",
-    "voice_notes": "Calls Aileen 'Milady' (姫様) with weary exasperation. High standards, sharp reprimands, zero tolerance for slackers, but deeply dedicated to her survival."
+    "role": "Royal tutor; former bounty hunter",
+    "register": "Formal, dry, quietly ruthless",
+    "voice_notes": "Impeccably formal, almost no contractions. Scolds with elaborate courtesy, and lets chilling remarks slip out in the same even tone. Calls her \"Milady\" (お嬢様); she calls him \"Professor\" or \"Lyle\"."
   },
   "Meisen": {
     "full_name": "Meisen Hildegarde",
     "japanese_name": "マイセン＝ヒルデガルド",
-    "role": "Wandering Magician",
-    "register": "Carefree, whimsical, cheerful, mysterious",
-    "voice_notes": "Playful and buoyant. Talks like an eccentric traveler who finds the criminal empire delightfully quaint."
+    "role": "Wandering wizard and moneylender",
+    "register": "Flippant, chatty, evasive",
+    "voice_notes": "Jokes, flirts badly and dodges questions; slangy, plenty of exclamation. An air of real nobility underneath. Calls her \"Princess [firstname]\" and Michael \"Mikey\"."
   },
   "Michael": {
     "full_name": "Michael Faust",
     "japanese_name": "ミハエル＝ファウスト",
-    "role": "Contract Demon / Servant to Meisen",
-    "register": "Gloomy, morbid, deadpan, suicidal humor",
-    "voice_notes": "Speaks with monotone depression. Frequently asks if he can die now. Unflinching dark comedic presence."
+    "role": "Demon under contract to Meisen",
+    "register": "Flat, sulky, clinging",
+    "voice_notes": "Speaks in a childlike monotone and despises humans; everything comes back to what Meisen wants. Says appalling things matter-of-factly. Refers to Aileen as \"this woman\" or \"you\"."
+  },
+  "King": {
+    "full_name": "Gardin Olazabal",
+    "japanese_name": "ガーディン＝オラサバル",
+    "role": "King of Gilkhatar",
+    "register": "Archaic, grand, doting",
+    "voice_notes": "Old-fashioned royal diction with no contractions; melts completely for his wife and daughter."
+  },
+  "Queen": {
+    "full_name": "Lastia Olazabal",
+    "japanese_name": "ラスティア＝オラサバル",
+    "role": "Queen, born in Karakush",
+    "register": "Elegant, razor-sharp",
+    "voice_notes": "Perfect courtesy, no contractions, and a smile that settles every argument."
+  },
+  "Joshua": {
+    "full_name": "Joshua Sink",
+    "japanese_name": "ヨシュア＝シンク",
+    "role": "Head of the North District, Stuart's father",
+    "register": "Severe, icy",
+    "voice_notes": "Formal and contemptuous, no contractions. Obsessed with the late Elza."
+  },
+  "Totam": {
+    "full_name": "Totam Bale",
+    "japanese_name": "トータム＝ベイル",
+    "role": "Head of the South District, Tyrone's father",
+    "register": "Easygoing elder",
+    "voice_notes": "Relaxed, fatherly, self-deprecating; \"lass\" now and then. Still mourns his wife Elza."
+  },
+  "Cejka": {
+    "full_name": "Cejka Mohamel",
+    "japanese_name": "チェイカ＝モハメル",
+    "role": "Head of Aileen's attendants, trained by Curtis",
+    "register": "Courteous, exacting",
+    "voice_notes": "Polite and composed with Aileen (\"my lady\"), merciless with Almeida."
+  },
+  "Almeida": {
+    "full_name": "Almeida Latif",
+    "japanese_name": "アルメダ＝ラティフ",
+    "role": "Aileen's bodyguard",
+    "register": "Cheerful, slangy, cheeky",
+    "voice_notes": "Talks to Aileen (\"Master\") far too casually and is hopelessly in love with Cejka."
+  },
+  "Maze": {
+    "full_name": "Maze Brandon",
+    "japanese_name": "メイズ",
+    "role": "Shark's adopted younger brother",
+    "register": "Polite, bright, frail",
+    "voice_notes": "A well-mannered boy, older than his years when he talks about illness."
+  },
+  "Yuu": {
+    "japanese_name": "ユウ",
+    "role": "Peddler who turns up in odd places",
+    "register": "Breezy salesman",
+    "voice_notes": "Quick patter, \"you know?\", never quite straight with anyone."
   }
 }
