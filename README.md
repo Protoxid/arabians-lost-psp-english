@@ -45,7 +45,7 @@ Because *Arabians Lost* features a massive script of **35,690 scenario records**
 
 | Area | State |
 | :--- | :--- |
-| Dialogue and narration | All 35,690 records are in English. 3739 have been retranslated line by line from the Japanese (`"translation_status": "reviewed"`). The rest are the original AI draft with formatting and terminology fixes; many are accurate but terser than the original. |
+| Dialogue and narration | All 35,690 records are in English. 4,099 have been retranslated line by line from the Japanese (`"translation_status": "reviewed"`). The rest are the original AI draft with formatting and terminology fixes; many are accurate but terser than the original. |
 | Dialogue boxes | Every record passes `tools/validate.py`: 18 cells x 4 lines, whole words, balanced quotes, CP932. |
 | Nameplates, title menu, system menu, dialogs | 59 textures redrawn in English with the correct palette. "Text & Screen" and "Recall Name" are partly inferred, because the Japanese originals were no longer available to compare. |
 | Battle, shop and other text inside `EBOOT.BIN` | **Not translated by this project's tools.** The executable is encrypted and has never been patched. |
