@@ -105,3 +105,20 @@ QuinRose visual novel scripts are structured text files derived from the KAG (Ki
   - Mincho: `mincho9.pgf`, `mincho13.pgf`, `mincho15.pgf`
   - Pop: `pop9.pgf`, `pop13.pgf`, `pop15.pgf`
 - Standard ASCII characters (32–126), fullwidth alphanumerics, and standard punctuation are natively supported.
+
+---
+
+## 6. UI Textures (`.gim`)
+
+8-bit indexed, swizzled in 16x8-byte blocks, RGBA8888 palette. Each block starts with a 16-byte header (type, size, next, data); the info header that follows gives the data offset at `+0x1C`, relative to itself.
+
+| Offset | Content |
+| :--- | :--- |
+| `0x00` | `MIG.00.1PSP` signature |
+| `0x30` | Palette block (`0x05`), info header at `0x40` |
+| `0x80` | Palette data, 256 x 4 bytes |
+| `0x480` | Image block (`0x04`), info header at `0x490` (width and height at `0x498` / `0x49A`) |
+| `0x4D0` | Swizzled pixels |
+
+Reading the palette from `0x70` shifts every colour by four entries. The v1.0 textures were drawn that way, which is why their text looks speckled in game.
+

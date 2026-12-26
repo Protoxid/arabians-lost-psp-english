@@ -2,7 +2,7 @@
 
 [![Platform: PSP](https://img.shields.io/badge/Platform-PSP-003791.svg)](https://en.wikipedia.org/wiki/PlayStation_Portable)
 [![Status: Public Beta](https://img.shields.io/badge/Status-Public%20Beta%20v1.0-brightgreen.svg)]()
-[![Scenario Coverage: 100%](https://img.shields.io/badge/Scenario-100%25%20Translated-blue.svg)]()
+[![Scenario: 100% in English, proofreading ongoing](https://img.shields.io/badge/Scenario-100%25%20in%20English%2C%20proofreading-blue.svg)]()
 [![Ko-fi](https://img.shields.io/badge/Ko--fi-Support%20Project-FF5E5B?style=flat&logo=ko-fi&logoColor=white)](https://ko-fi.com/protoxide)
 [![License: Non-Commercial Fan Project](https://img.shields.io/badge/License-Non--Commercial%20Fan%20Project-lightgrey.svg)]()
 
@@ -17,11 +17,11 @@ In the lawless desert kingdom of **Gilkhatar**, crime is commerce, and the stron
 Her parents agree to let her break off her arranged marriage on one condition: within **25 days**, she must raise **10,000,000 Gold** on her own through heists, casino wagers, negotiations, and alliances with the most dangerous men in the kingdom:
 * **Curtis Nile** — The polite, sociopathic Guildmaster of Assassins.
 * **Roberto Cromwell** — The flamboyant casino tycoon and high-stakes gambler.
-* **Shark Brandon** — The calculating, laconic president of the Merchants' Guild.
-* **Stuart Sink** — The haughty, mysophobic crime family heir.
-* **Tyrone Bale** — Stuart's fierce, hot-blooded cousin and enforcer.
-* **Lyle Sluman** — Aileen's sarcastic, long-suffering royal tutor.
-* **Meisen Hildegarde & Michael Faust** — A wandering eccentric magician and his deadpan contract demon.
+* **Shark Brandon** — The blunt, businesslike merchant and doctor who runs the capital's best hospital.
+* **Stuart Sink** — The haughty, fastidious heir of the North District.
+* **Tyrone Bale** — The rough, warm-hearted heir of the South District.
+* **Lyle Sluman** — Aileen's impeccably formal, quietly ruthless tutor.
+* **Meisen Hildegarde & Michael Faust** — A flippant wandering wizard and the sulky demon under contract to him.
 
 ---
 
@@ -32,22 +32,27 @@ Her parents agree to let her break off her arranged marriage on one condition: w
 > This project originally started as a personal gift to make this classic, untranslated QuinRose otome game fully playable in English for someone special who wanted to experience it. Because no fan translation existed after nearly 15 years, we built a dedicated romhacking and LLM pipeline to bring the entire game into English—and decided to share the patch and all project tooling openly so fellow otome fans could finally play it too.
 
 ### How This Translation Was Created
-Because *Arabians Lost* features a massive script of **35,713 scenario records** with complex engine macros, the localization was produced using an **AI-assisted translation & engineering pipeline**:
+Because *Arabians Lost* features a massive script of **35,690 scenario records** with complex engine macros, the localization was produced using an **AI-assisted translation & engineering pipeline**:
 
-1. **LLM Scenario Translation:** Dialogue and narration scripts were translated utilizing modern language models (Anthropic Claude 3.5 Haiku) guided by route-specific context, character voice guides, and strict terminology constraints.
-2. **Automated Harmonization & Glossary Rules:** We enforced unified character naming conventions across all routes (standardizing Lyle, Meisen, Totam, Almeida, etc.) and repaired engine tags (such as font scaling `[f size="150"]`, color markup, and ruby tags) with 0 linter errors.
-3. **Romhacking & Engine Texture Localization:** Custom Python utilities were written to extract and repack the CRI CPK archive, decode/encode PSP 8-bit indexed GIM textures with swizzled pixel layouts (localizing all 26 character nameplate scrolls, title screens, and 14 system dialog popups), and enforce an automated whole-word wrapping engine ($\le 18$ characters/line) so English text renders cleanly without cutting words.
-4. **Why a Public Beta?** While the game is 100% playable from start to finish and verified against crashes and broken tags, machine-assisted translations can still have stylistic quirks or tonal imperfections compared to a dedicated human literary translation. We released this as an **open Public Beta** with all raw translation JSONL files included in this repo so the community can enjoy the story today and help proofread, polish phrasing, and suggest improvements through GitHub Issues and Pull Requests!
+1. **LLM Scenario Translation:** Dialogue and narration scripts were translated utilizing modern language models (Anthropic Claude models) guided by route-specific context, character voice guides, and strict terminology constraints.
+2. **Line-by-line revision (ongoing):** The first draft was squeezed to fit a 55-character limit and lost meaning. That limit is gone: long lines now continue in another dialogue box, and the worst-affected lines are being retranslated from the Japanese.
+3. **Romhacking & Textures:** Custom Python tools extract and repack the CRI CPK archive, redraw the game's GIM textures (nameplates, title and system menus, dialogs), and lay out every box (18 cells x 4 lines) without cutting words.
+4. **Why a Public Beta?** Machine-assisted translations can still have stylistic quirks or tonal imperfections compared to a dedicated human literary translation. We released this as an **open Public Beta** with all raw translation JSONL files included in this repo so the community can enjoy the story today and help proofread, polish phrasing, and suggest improvements through GitHub Issues and Pull Requests!
 
 ---
 
 ## 🎮 Translation Status
 
-* **Scenario Dialogue & Narration:** **100% Complete** (all 35,713 scenario records translated).
-* **Character Nameplates:** **100% Localized** (all 26 character scroll nameplate textures recreated in English).
-* **System UI & Buttons:** **100% Localized** (Save, Load, Options, Recall, Title menus, and confirmation prompts).
-* **System Popups & Dialogs:** **100% Localized** (all 14 autosave notices, save/load banners, quick save/load prompts, and Yes/No buttons).
-* **Typography & Engine Formatting:** Formatted with whole-word wrapping ($\le 18$ characters/line, $\le 4$ lines/box, CP932 ASCII encoding). Zero cut or sliced words.
+| Area | State |
+| :--- | :--- |
+| Dialogue and narration | All 35,690 records are in English. 3739 have been retranslated line by line from the Japanese (`"translation_status": "reviewed"`). The rest are the original AI draft with formatting and terminology fixes; many are accurate but terser than the original. |
+| Dialogue boxes | Every record passes `tools/validate.py`: 18 cells x 4 lines, whole words, balanced quotes, CP932. |
+| Nameplates, title menu, system menu, dialogs | 59 textures redrawn in English with the correct palette. "Text & Screen" and "Recall Name" are partly inferred, because the Japanese originals were no longer available to compare. |
+| Battle, shop and other text inside `EBOOT.BIN` | **Not translated by this project's tools.** The executable is encrypted and has never been patched. |
+| Playtesting of the current sources | **Not done yet.** The scripts repack cleanly in automated checks, but a new build has not been played. |
+
+> [!IMPORTANT]
+> `release/ArabiansLost_English_v1.0.xdelta` is still the **v1.0** build. It does not contain the revised script, the box layout or the repaired textures. To get those, [build from source](#%EF%B8%8F-building-from-source).
 
 ---
 
@@ -128,7 +133,7 @@ Early in the prologue, the game opens the name entry screen (`[inputname]`):
 
 ## 🧪 Public Testing & Feedback
 
-This is a public community testing release. While all 35,713 scenario records have passed automated linters with 0 errors, feedback on typos, awkward phrasing, or formatting glitches is warmly welcomed!
+This is a public community testing release. Feedback on typos, awkward phrasing, or formatting glitches is warmly welcomed!
 
 ### How to Report an Issue:
 1. Check the [Issues](../../issues) tab to see if the issue has already been reported.
@@ -156,10 +161,23 @@ To build the English ISO from source using the repository assets:
    ```bash
    python tools/build.py
    ```
+   The build stops if any line fails the linter, and names any script larger than the biggest one on the original disc so you can play through it.
 5. Generate the distribution patch:
    ```bash
    python tools/make_patch.py
    ```
+
+### Improving the text
+
+1. Write edits as `<record id or line number>|<English>` in a text file. The [localization guide](docs/localization_guide.md) has the voices, names and format.
+2. Apply, check and test:
+   ```bash
+   python tools/apply_edits.py edits.txt
+   python tools/validate.py translations/reviewed/master_translated.jsonl
+   python tools/rebuild_tm.py
+   python -m pytest
+   ```
+3. To change a menu or nameplate label, edit `tools/localize_graphics.py` and run it.
 
 ---
 
