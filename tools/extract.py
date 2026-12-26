@@ -37,7 +37,12 @@ def extract_file(fpath: str, base_dir: str) -> List[Dict[str, Any]]:
     for line_idx, line in enumerate(lines, 1):
         line_clean = line.rstrip('\r\n')
         line_s = line_clean.strip()
-        
+
+        # Lines starting with ';' are script comments: disabled dialogue blocks
+        # and developer notes. The game never shows them.
+        if line_s.startswith(';'):
+            continue
+
         # Check select tag
         if '[select' in line_s:
             m = re.search(r'\[select\s+word=[\"\'](.*?)[\"\']\s+file=[\"\'](.*?)[\"\']\]', line_s)
